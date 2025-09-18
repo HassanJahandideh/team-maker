@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>تیم‌ساز ساده</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-gray-50 flex items-start justify-center p-6">
+    <main class="w-full max-w-3xl">
+      <h1 class="text-2xl font-semibold mb-4 text-center">تیم‌ساز ساده</h1>
+
+      <section class="bg-white p-4 rounded-lg shadow mb-4">
+        <label class="block text-sm mb-2">فهرست اسامی (هر اسم در یک خط):</label>
+        <textarea id="namesInput" rows="6" class="w-full border rounded p-3 text-sm" placeholder="مثال:\nسارا\nمینا\nعلی\nحسین"></textarea>
+        <div class="flex gap-2 mt-3">
+          <button id="makeBtn" class="px-4 py-2 bg-blue-600 text-white rounded">ساخت تیم‌ها</button>
+          <button id="clearBtn" class="px-4 py-2 bg-gray-200 rounded">پاک کردن</button>
+        </div>
+        <p class="mt-3 text-xs text-gray-500">اسامی به ترتیب ورودی دو‌تایی می‌شوند. اگر نفر آخر تنها بماند در یک تیم تک نمایش داده می‌شود.</p>
+      </section>
+
+      <section id="teamsArea" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></section>
+
+      <footer class="text-center text-xs text-gray-500 mt-6">طراحی ساده با HTML، Tailwind و JavaScript</footer>
+    </main>
+
+    <script>
+      function makeTeams(names) {
+        const teams = [];
+        for (let i = 0; i < names.length; i += 2) {
+          const a = names[i];
+          const b = names[i + 1] ?? null;
+          teams.push([a, b]);
+        }
+        return teams;
+      }
+
+      function renderTeams(teams) {
+        const area = document.getElementById('teamsArea');
+        area.innerHTML = '';
+        if (teams.length === 0) {
+          area.innerHTML = '<div class="col-span-full text-center text-gray-500">تیمی ساخته نشده است.</div>';
+          return;
+        }
+
+        teams.forEach((pair, index) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white p-4 rounded shadow flex flex-col gap-2 items-center';
+
+          const title = document.createElement('div');
+          title.className = 'font-semibold';
+          title.textContent = `تیم ${index + 1}`;
+
+          const list = document.createElement('div');
+          list.className = 'text-sm text-gray-700 flex flex-col items-center gap-1';
+
+          const nameA = document.createElement('div');
+          nameA.textContent = pair[0] ?? '';
+          const nameB = document.createElement('div');
+          nameB.textContent = pair[1] ?? '(خالی)';
+
+          list.appendChild(nameA);
+          list.appendChild(nameB);
+
+          card.appendChild(title);
+          card.appendChild(list);
+          area.appendChild(card);
+        });
+      }
+
+      document.getElementById('makeBtn').addEventListener('click', () => {
+        const raw = document.getElementById('namesInput').value;
+        const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const teams = makeTeams(lines);
+        renderTeams(teams);
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        document.getElementById('namesInput').value = '';
+        renderTeams([]);
+      });
+
+      // نمایش اولیه
+      renderTeams([]);
+    </script>
+  </body>
+</html>
